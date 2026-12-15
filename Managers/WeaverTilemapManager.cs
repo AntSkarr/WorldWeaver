@@ -62,16 +62,6 @@ public static class WeaverTilemapManager
 
             combinedBounds = combinedBounds == null ? bounds : Combine(combinedBounds.Value, bounds);
 
-            #if DEBUG
-
-            if (!ut.TryGetComponent<TilemapCollider2D>(out var tc2d))
-                Plugin.Instance.Logger.LogWarning($"Tilemap: {ut.name} in: {scene.name} does not have a TilemapCollider2D component, Collision may not work as expected");
-
-            if (ut.gameObject.layer != 8)
-                Plugin.Instance.Logger.LogWarning($"Tilemap: {ut.name} in {scene.name} is layer {ut.gameObject.layer}, expected layer 8 (Terrain)");
-
-            #endif
-
             DebugModCompatibility.UpdateHitbox(ut.gameObject);
         }
 
@@ -104,5 +94,17 @@ public static class WeaverTilemapManager
     {
         a.Encapsulate(b);
         return a;
+    }
+
+    public static void UpdateCameraController(CameraController cc)
+    {
+        cc.sceneWidth = cc.gm.sceneWidth;
+        cc.sceneHeight = cc.gm.sceneHeight;
+
+        CustomSceneManager sm = cc.gm.sm;
+        cc.xLimit.Start = sm.IsSceneEdgeClamped(CustomSceneManager.SceneBorderPositions.Left) ? 14.6f : float.MinValue;
+        cc.xLimit.End = sm.IsSceneEdgeClamped(CustomSceneManager.SceneBorderPositions.Right) ? (cc.sceneWidth - 14.6f) : float.MaxValue;
+        cc.yLimit.Start = sm.IsSceneEdgeClamped(CustomSceneManager.SceneBorderPositions.Bottom) ? 8.3f : float.MinValue;
+        cc.yLimit.End = sm.IsSceneEdgeClamped(CustomSceneManager.SceneBorderPositions.Top) ? (cc.sceneHeight - 8.3f) : float.MaxValue;
     }
 }

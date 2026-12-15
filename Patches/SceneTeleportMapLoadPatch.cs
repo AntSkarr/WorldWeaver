@@ -21,6 +21,24 @@ internal static class SceneTeleportMapLoadPatch
             if (source.IsAddressable)
             {
                 var key = source.AddressablesKey;
+                if (source.IsJson)
+                {
+                    Addressables.LoadAssetAsync<TextAsset>(source.AddressablesKey).Completed += (handle) =>
+                    {
+                        if (handle.Status != AsyncOperationStatus.Succeeded)
+                        {
+                            Plugin.Instance.Logger.LogError($"Failed to load SceneTeleportMap json: {handle.OperationException}");
+                            return;
+                        }
+
+                        SceneTeleportMap map = ScriptableObject.CreateInstance<SceneTeleportMap>();
+                        JsonUtility.FromJsonOverwrite(handle.Result.text, map);
+                        
+                        WeaverSceneMapManager.MergeMap(map);
+                    };
+                    continue;
+                }
+
                 Addressables.LoadAssetAsync<SceneTeleportMap>(source.AddressablesKey).Completed += (handle) =>
                 {
                     if (handle.Status != AsyncOperationStatus.Succeeded)

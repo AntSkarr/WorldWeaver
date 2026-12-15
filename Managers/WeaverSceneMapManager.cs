@@ -9,9 +9,9 @@ public static class WeaverSceneMapManager
         registeredSceneTpMaps.Add(new SceneTeleportMapSource(map));
     }
 
-    public static void AddSceneTeleportMap(string addressablesKey)
+    public static void AddSceneTeleportMap(string addressablesKey, bool isJson)
     {
-        registeredSceneTpMaps.Add(new SceneTeleportMapSource(addressablesKey));
+        registeredSceneTpMaps.Add(new SceneTeleportMapSource(addressablesKey, isJson));
     }
 
     internal static void MergeMap(SceneTeleportMap? map)
@@ -31,7 +31,7 @@ public static class WeaverSceneMapManager
             if (!string.IsNullOrWhiteSpace(info.SceneFileHash))
                 SceneTeleportMap.RecordHash(sceneName, info.SceneFileHash); // Not actually used ingame, only used to find out when to regenerate it
 
-            SceneTeleportMap.AddMapZone(sceneName, info.MapZone);
+            SceneTeleportMap.AddMapZone(sceneName, info.MapZone, info.ExtraRestZone);
             
             foreach (var gate in info.TransitionGates)
                 SceneTeleportMap.AddTransitionGate(sceneName, gate);
@@ -44,13 +44,16 @@ public static class WeaverSceneMapManager
     internal class SceneTeleportMapSource
     {
         public string? AddressablesKey { get; set; }
+        public bool IsJson { get; set; }
+
         public SceneTeleportMap? Map { get; set; }
 
         public bool IsAddressable => !string.IsNullOrEmpty(AddressablesKey);
 
-        public SceneTeleportMapSource(string addressablesKey)
+        public SceneTeleportMapSource(string addressablesKey, bool isJson = false)
         {
             AddressablesKey = addressablesKey;
+            IsJson = isJson;
         }
         
         public SceneTeleportMapSource(SceneTeleportMap map)

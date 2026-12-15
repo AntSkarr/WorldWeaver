@@ -12,19 +12,7 @@ internal static class TilemapCameraPatches
         if (!WeaverTilemapManager.IsCustomTilemapScene())
             return true;
 
-        var gm = GameManager.SilentInstance;
-        if (gm == null) 
-            return true;
-
-        float w = gm.sceneWidth;
-        float h = gm.sceneHeight;
-
-        __instance.sceneWidth = (int)w;
-        __instance.sceneHeight = (int)h;
-
-        __instance.xLimit = w - 14.6f;
-        __instance.yLimit = h - 8.3f;
-        
+        WeaverTilemapManager.UpdateCameraController(__instance);
         return false;
     }
 }

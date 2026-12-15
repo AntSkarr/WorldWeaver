@@ -3,14 +3,13 @@ using WorldWeaver.Managers;
 
 namespace WorldWeaver.Data.MonoBehaviours;
 
-public class WeaverDeactivateIfPlayerdataTrue : MonoBehaviour, GameMapPinLayout.IEvaluateHook
+public class WeaverDeactivateIfPlayerdataTrue : MonoBehaviour
 {
 	public string boolName;
 	public GameObject objectToDeactivate;
 	private bool hasStarted;
 
-    [SerializeField]
-    private string ModId;
+    public string ModId;
 
 	private void Start()
 	{

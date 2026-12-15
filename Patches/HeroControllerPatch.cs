@@ -9,14 +9,13 @@ namespace WorldWeaver.Patches;
 [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die), MethodType.Enumerator)]
 static class HeroControllerPatch
 {
-    [HarmonyTranspiler]
+    [HarmonyWrapSafe, HarmonyTranspiler]
     static IEnumerable<CodeInstruction> Die(IEnumerable<CodeInstruction> instructions)
     {
         var codes = instructions.ToList();
 
-        var gmField = AccessTools.Field(typeof(HeroController), "gm");
-        var widthField = AccessTools.Field(typeof(tk2dTileMap), "width");
-        var heightField = AccessTools.Field(typeof(tk2dTileMap), "height");
+        var widthField = AccessTools.Field(typeof(tk2dTileMap), nameof(tk2dTileMap.width));
+        var heightField = AccessTools.Field(typeof(tk2dTileMap), nameof(tk2dTileMap.height));
 
         for (int i = 1; i < codes.Count; i++)
         {
@@ -26,9 +25,9 @@ static class HeroControllerPatch
                 loadGm.labels.AddRange(codes[i - 1].labels);
 
                 codes[i - 1] = loadGm;
-                codes[i] = new CodeInstruction(OpCodes.Ldfld, gmField);
+                codes[i] = new CodeInstruction(OpCodes.Ldfld, AccessTools.Field(typeof(HeroController), nameof(HeroController.gm)));
 
-                codes.Insert(i + 1, new CodeInstruction(OpCodes.Ldfld, field == heightField ? AccessTools.Field(typeof(GameManager), "sceneHeight") : AccessTools.Field(typeof(GameManager), "sceneWidth")));
+                codes.Insert(i + 1, new CodeInstruction(OpCodes.Ldfld, AccessTools.Field(typeof(GameManager), field == heightField ? "sceneHeight" : "sceneWidth")));
             }
         }
 

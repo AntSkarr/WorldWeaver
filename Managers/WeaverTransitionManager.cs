@@ -9,6 +9,8 @@ public static class WeaverTransitionManager
     private static TransitionOverride? transitionOverride;
     private static SceneTransitionGroup? currentSceneGroup;
 
+    private static readonly List<string> addressableKeys = new();
+
     public static void AddToTransitionRegistry(string json, bool isPath)
     {
         var data = JsonConvert.DeserializeObject<TransitionOverride>(isPath ? File.ReadAllText(json) : json);
@@ -16,6 +18,37 @@ public static class WeaverTransitionManager
             return;
 
         AddToTransitionRegistry(data);
+    }
+    
+    public static void AddToTransitionRegistry(string jsonAddressablesKey)
+    {
+        if (string.IsNullOrEmpty(jsonAddressablesKey))
+            return;
+
+        addressableKeys.Add(jsonAddressablesKey);
+    }
+
+    internal static void Setup()
+    {
+        WeaverAddressablesManager.AddToOnCatalogsLoaded(OnCatalogsLoaded);
+    }
+
+    private static void OnCatalogsLoaded()
+    {
+        foreach (var key in addressableKeys)
+        {
+            Addressables.LoadAssetAsync<TextAsset>(key).Completed += (handle) =>
+            {
+                if (handle.Status != AsyncOperationStatus.Succeeded)
+                {
+                    Plugin.Instance.Logger.LogError($"Failed to load transition override json '{key}' | {handle.OperationException}");
+                    return;
+                }
+
+                AddToTransitionRegistry(handle.Result.text, isPath: false);
+                handle.Release();
+            };
+        }
     }
 
     public static void AddToTransitionRegistry(TransitionOverride data)

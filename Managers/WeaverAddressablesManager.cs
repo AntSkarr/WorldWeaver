@@ -1,12 +1,12 @@
 using System.Collections;
 using System.IO;
-using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace WorldWeaver.Managers;
 
 public static class WeaverAddressablesManager
 {
     private static readonly List<string> catalogQueue = [];
+    private static readonly List<Action> OnCatalogsLoaded = new();
 
     private static bool _registeredCatalogs = false;
     public static bool RegisteredCatalogs => _registeredCatalogs;
@@ -14,6 +14,11 @@ public static class WeaverAddressablesManager
     internal static void Init()
     {
         Plugin.Instance.StartCoroutine(RegisterCatalogs());
+    }
+
+    public static void AddToOnCatalogsLoaded(Action action)
+    {
+        OnCatalogsLoaded.Add(action);
     }
 
     private static IEnumerator RegisterCatalogs()
@@ -44,6 +49,11 @@ public static class WeaverAddressablesManager
 
         _registeredCatalogs = true;
         WeaverMapManager.LoadSelectedMaps();
+
+        foreach (var action in OnCatalogsLoaded)
+        {
+            action();
+        }
     }
 
     public static void RegisterAddressablesCatalog(string windows64CatalogPath, string OSXCatalogPath, string linux64CatalogPath)

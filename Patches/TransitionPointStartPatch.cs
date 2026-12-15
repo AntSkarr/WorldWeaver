@@ -5,7 +5,7 @@ namespace WorldWeaver.Patches;
 [HarmonyPatch(typeof(TransitionPoint), nameof(TransitionPoint.Start))]
 internal static class TransitionPointStartPatch
 {
-    [HarmonyPostfix]
+    [HarmonyWrapSafe, HarmonyPostfix]
     static void Postfix_Start(TransitionPoint __instance)
     {
         var transitionData = WeaverTransitionManager.GetCurrentGroup()?.GetTransitionData(__instance.name);

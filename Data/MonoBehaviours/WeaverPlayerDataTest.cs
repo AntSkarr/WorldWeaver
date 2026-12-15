@@ -4,11 +4,12 @@ namespace WorldWeaver.Data.MonoBehaviours;
 
 public class WeaverPlayerDataTest : PlayerDataTest
 {
-    [SerializeField]
-    private string ModId = string.Empty;
+    public string ModId = string.Empty;
 
-    public WeaverPlayerDataTest()
+    public WeaverPlayerDataTest(string ModId)
     {
+        this.ModId = ModId;
+
         if (Plugin.Instance == null || !WeaverDataManager.TryGetWorldWeaverPlugin(ModId, out var plugin))
             return;
 

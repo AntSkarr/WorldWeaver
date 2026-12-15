@@ -19,9 +19,13 @@ public partial class WorldWeaverPlugin : BaseUnityPlugin
         Logger = base.Logger;
         
         Logger.LogInfo($"Plugin {Name} ({Id}) v{Version} has loaded!");
+        
+        WeaverFastTravel.Setup();
 
         new Harmony(Id).PatchAll();
-        ModCompatibility.Init();
+
+        // Prevent everything from possibly crashing
+        try { ModCompatibility.Init(); } catch (Exception e) { Logger.LogError($"{e.Message}"); }
 
         WeaverDataManager.Init();
     }

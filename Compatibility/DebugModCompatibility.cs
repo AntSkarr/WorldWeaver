@@ -9,10 +9,6 @@ public static class DebugModCompatibility
 {
     public const string Id = "io.github.hk-speedrunning.debugmod";
 
-    static Type? hitboxRenderType;
-    static Type? bindableFunctionsType;
-    static Type? hitboxTypeType;
-
     static PropertyInfo? hitboxRenderInstanceProperty;
     
     static FieldInfo? terrainTypeField;
@@ -25,15 +21,15 @@ public static class DebugModCompatibility
 
     public static void Patch(Assembly assembly, Harmony harmony)
     {
-        hitboxRenderType = assembly.GetType("DebugMod.Hitbox.HitboxRender");
-        bindableFunctionsType = assembly.GetType("DebugMod.BindableFunctions");
-        hitboxTypeType = hitboxRenderType.GetNestedType("HitboxType", BindingFlags.NonPublic);
+        var hitboxRenderType = assembly.GetType("DebugMod.Hitbox.HitboxRender");
+        var modClass = assembly.GetType("DebugMod.DebugMod");
+        var hitboxTypeType = hitboxRenderType.GetNestedType("HitboxType", BindingFlags.NonPublic);
         
         hitboxRenderInstanceProperty = hitboxRenderType.GetProperty("Instance", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
 
         terrainTypeField = hitboxTypeType.GetField("Terrain", BindingFlags.Public | BindingFlags.Static);
         collidersField = hitboxRenderType.GetField("colliders", BindingFlags.NonPublic | BindingFlags.Instance);
-        saveLevelStateActionField = bindableFunctionsType.GetField("saveLevelStateAction", BindingFlags.Static | BindingFlags.NonPublic);
+        saveLevelStateActionField = modClass.GetField("saveLevelStateAction", BindingFlags.Static | BindingFlags.NonPublic);
 
         shouldCullColliderMethod = AccessTools.Method(hitboxRenderType, "ShouldCullCollider", [typeof(Camera), typeof(Collider2D)]);
         drawPointSequenceMethod = AccessTools.Method(hitboxRenderType, "DrawPointSequence", [typeof(List<Vector2>), typeof(Camera), typeof(Collider2D), hitboxTypeType, typeof(float)]);
@@ -42,7 +38,7 @@ public static class DebugModCompatibility
         harmony.Patch(original: AccessTools.Method(hitboxRenderType, "TryAddHitboxes"), postfix: new HarmonyMethod(typeof(DebugModCompatibility), nameof(TryAddHitboxes_Postfix)));
         harmony.Patch(original: AccessTools.Method(hitboxRenderType, "DrawHitbox"), postfix: new HarmonyMethod(typeof(DebugModCompatibility), nameof(DrawHitbox_Postfix)));
         
-        harmony.Patch(original: AccessTools.Method(bindableFunctionsType, "GameManager_SaveLevelState_Postfix"), prefix: new HarmonyMethod(typeof(DebugModCompatibility), nameof(SaveLevelStatePatch_Prefix)));
+        harmony.Patch(original: AccessTools.Method(assembly.GetType("DebugMod.Patches.BasePatches"), "GameManager_SaveLevelState_Postfix"), prefix: new HarmonyMethod(typeof(DebugModCompatibility), nameof(SaveLevelStatePatch_Prefix)));
     }
 
     static void SaveLevelStatePatch_Prefix()
